@@ -45,6 +45,8 @@ export interface Settings {
   reminderHour: number | null;
   /** กลุ่มทดลอง A/B: เลือกโจทย์แบบปรับตามผู้เรียน หรือเรียงตามลำดับ */
   variant: Variant;
+  /** วิชาที่ผู้เรียนเลือกตอนเริ่มใช้ undefined = ยังไม่ได้เลือก [] = ข้าม (ใช้ทุกวิชา) */
+  subjects?: string[];
 }
 
 export interface Progress {

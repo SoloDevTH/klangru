@@ -11,6 +11,7 @@ import { FigureView } from "@/components/FigureView";
 import { LessonCheck } from "@/components/LessonCheck";
 import { WorkedExample } from "@/components/WorkedExample";
 import { getIndex, getTopicPack } from "@/lib/content";
+import { unitLabel, unitSlug } from "@/lib/units";
 import { phetEmbedUrl } from "@klangru/schema";
 // ชื่อแหล่งอ้างอิงที่แสดงในส่วน "อ่านเพิ่มเติม" (รหัสแหล่งดู curriculum/sources.yaml)
 const SOURCE_LABEL: Record<string, string> = {
@@ -41,6 +42,11 @@ export default async function TopicPage({ params }: Props) {
   const byId = new Map(index.topics.map((t) => [t.id, t]));
   const subject = index.subjects.find((s) => s.id === topic.subject)!;
   const unlocks = index.topics.filter((t) => t.prerequisites.includes(topic.id));
+  const unit = unitSlug(topic.id);
+  const siblings = index.topics
+    .filter((t) => t.subject === topic.subject && t.id !== topic.id && unitSlug(t.id) === unit)
+    .sort((a, b) => a.order - b.order);
+  const unitName = unitLabel(topic.subject, topic.id);
 
   return (
     <article className="lesson" style={{ ["--subject" as string]: subject.color }}>
@@ -229,6 +235,19 @@ export default async function TopicPage({ params }: Props) {
             </span>
           ))}
         </p>
+      )}
+      {siblings.length > 0 && (
+        <nav className="small muted" aria-label="หัวข้อในหน่วยเดียวกัน">
+          หัวข้ออื่นในหน่วย{unitName ? ` “${unitName}”` : "เดียวกัน"}:{" "}
+          {siblings.map((t, k) => (
+            <span key={t.id}>
+              {k > 0 && ", "}
+              <Link href={`/topic/${t.id}/`}>{t.title.th}</Link>
+            </span>
+          ))}
+          {" · "}
+          <Link href={`/subject/${topic.subject}/#unit-${unit}`}>ดูทั้งหน่วย</Link>
+        </nav>
       )}
       <p className="small muted">
         ใบอนุญาต {topic.license} · ผู้เขียน {topic.authors.join(", ")}
