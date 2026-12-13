@@ -124,13 +124,28 @@ async function playSession(topicId, opts = {}) {
 
 const first = index.topics[0];
 
-await step("หน้าแรก: แผนที่ความรู้ แถบเมนูล่าง วงแหวนเป้าหมาย", async () => {
+await step("หน้าแรก: เลือกวิชา การ์ดรายวิชา แถบเมนูล่าง วงแหวนเป้าหมาย", async () => {
   await page.goto(base + "/");
-  await page.getByText("เรียนต่อ").waitFor();
+  await page.getByRole("button", { name: /ข้าม ดูทุกวิชา/ }).waitFor();
+  await shot("01-home-picker");
+  await page.getByRole("button", { name: /ข้าม ดูทุกวิชา/ }).click();
+  await page.getByText("เรียนต่อ").first().waitFor();
   expect(await page.locator(".tabbar .nav-link").count() === 4, "ไม่มีแถบเมนูล่าง 4 ปุ่ม");
   expect(await page.locator(".goal").count() === 1, "ไม่มีวงแหวนเป้าหมาย");
-  expect(await page.locator(".node").count() === index.topics.length, "จำนวนโหนดไม่ตรงกับจำนวนหัวข้อ");
+  expect(await page.locator(".subject-card").count() === index.subjects.length, "จำนวนการ์ดวิชาไม่ตรงกับจำนวนวิชา");
+  expect(await page.locator(".node").count() === 0, "หน้าแรกไม่ควรมีแผนที่ความรู้ทั้งคลัง");
   await shot("01-home");
+});
+
+await step("หน้ารายวิชา: หัวข้อแยกตามหน่วย และแผนที่ความรู้ของวิชา", async () => {
+  const sid = first.subject;
+  await page.goto(`${base}/subject/${sid}/`);
+  await page.getByText("หัวข้อแยกตามหน่วย").waitFor();
+  const n = index.topics.filter((t) => t.subject === sid).length;
+  expect(await page.locator(".topic-list > li").count() === n, "จำนวนหัวข้อในรายการไม่ตรง");
+  await page.locator(".curriculum summary").click();
+  expect(await page.locator(".node").count() === n, "จำนวนโหนดแผนที่วิชาไม่ตรง");
+  await shot("01-subject");
 });
 
 await step("บทเรียน: เส้นจำนวน (JSXGraph) วาดได้", async () => {

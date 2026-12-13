@@ -6,7 +6,7 @@ import { isDue } from "@/lib/mastery";
 import { answeredToday, useProgress } from "@/lib/progress";
 
 const LINKS = [
-  { href: "/", label: "แผนที่", icon: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15" },
+  { href: "/", label: "เรียน", icon: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15" },
   { href: "/search/", label: "ค้นหา", icon: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14z M20 20l-4-4" },
   { href: "/review/", label: "ทบทวน", icon: "M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4" },
   { href: "/profile/", label: "ของฉัน", icon: "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c1-4 4.5-6 8-6s7 2 8 6" },
@@ -34,7 +34,7 @@ export function NavBar() {
   const path = usePathname();
   const progress = useProgress();
   const due = progress ? Object.values(progress.topics).filter((t) => isDue(t.card)).length : 0;
-  const active = (href: string) => (href === "/" ? path === "/" || path.startsWith("/topic") : path.startsWith(href));
+  const active = (href: string) => (href === "/" ? path === "/" || path.startsWith("/topic") || path.startsWith("/subject") : path.startsWith(href));
 
   const links = LINKS.map((l) => (
     <Link key={l.href} href={l.href} className={active(l.href) ? "nav-link active" : "nav-link"} aria-current={active(l.href) ? "page" : undefined}>
